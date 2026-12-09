@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071326">
+  <title>Cricket Live Pro</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">C</span><span>CRICKET <b>LIVE PRO</b></span></a>
+  <div class="top-actions"><span id="connection" class="status-pill">Connecting…</span><button id="logoutBtn" class="btn btn-ghost hidden">Sign out</button></div>
+</header>
+
+<main class="shell">
+  <section id="loginView" class="login-layout">
+    <div class="hero-copy">
+      <div class="eyebrow">LIVE CRICKET • BROADCAST CONTROL</div>
+      <h1>Your match.<br><span>Your broadcast.</span></h1>
+      <p>Manage teams, players and ball-by-ball scoring. Share a clean live overlay URL with your broadcasting software.</p>
+      <div class="feature-row"><span>● Live score sync</span><span>● Broadcast overlay</span><span>● Match records</span></div>
+    </div>
+    <form id="loginForm" class="panel login-card">
+      <div class="eyebrow">ADMIN ACCESS</div><h2>Welcome back</h2>
+      <p class="muted">Sign in with the email and password registered in Supabase Authentication.</p>
+      <label>Email address<input id="loginEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+      <button class="btn btn-primary full" type="submit">Sign in to dashboard</button>
+      <p id="loginMessage" class="message"></p>
+      <div class="hint">Admin username metadata: <b>Rahul2356</b>. The username is not a Supabase UUID or an email address.</div>
+    </form>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="page-heading">
+      <div><div class="eyebrow">CONTROL ROOM</div><h1>Dashboard</h1><p class="muted">Create a match, manage your squads and control the live broadcast.</p></div>
+      <div class="heading-actions"><button class="btn btn-primary" id="newMatchShortcut">＋ New match</button></div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="teams">Teams</button>
+      <button class="tab" data-tab="players">Players</button>
+      <button class="tab" data-tab="matches">Matches & scoring</button>
+    </nav>
+
+    <section id="tab-overview" class="tab-panel">
+      <div class="stat-grid">
+        <article class="stat-card"><span>Total matches</span><strong id="statMatches">0</strong></article>
+        <article class="stat-card"><span>Teams</span><strong id="statTeams">0</strong></article>
+        <article class="stat-card"><span>Players</span><strong id="statPlayers">0</strong></article>
+        <article class="stat-card accent"><span>Live matches</span><strong id="statLive">0</strong></article>
+      </div>
+      <div class="section-title"><div><div class="eyebrow">MATCH CENTRE</div><h2>Recent matches</h2></div><button class="btn btn-secondary" data-goto="matches">View all</button></div>
+      <div id="recentMatches" class="match-list"><div class="empty-state">Loading matches…</div></div>
+    </section>
+
+    <section id="tab-teams" class="tab-panel hidden">
+      <div class="section-title"><div><div class="eyebrow">SQUAD MANAGEMENT</div><h2>Teams</h2></div></div>
+      <form id="teamForm" class="panel form-grid">
+        <label>Team name<input id="teamName" required placeholder="e.g. Bengal Tigers"></label>
+        <label>Short name<input id="teamShort" required maxlength="5" placeholder="e.g. BT"></label>
+        <label>Logo image URL<input id="teamLogo" placeholder="https://..."></label>
+        <label>Country / region<input id="teamCountry" placeholder="India"></label>
+        <button class="btn btn-primary" type="submit">Add team</button>
+      </form>
+      <div id="teamsList" class="entity-grid"></div>
+    </section>
+
+    <section id="tab-players" class="tab-panel hidden">
+      <div class="section-title"><div><div class="eyebrow">PLAYER DATABASE</div><h2>Players</h2></div></div>
+      <form id="playerForm" class="panel form-grid">
+        <label>Player name<input id="playerName" required placeholder="Player full name"></label>
+        <label>Photo image URL<input id="playerPhoto" placeholder="https://..."></label>
+        <label>Country<input id="playerCountry" placeholder="India"></label>
+        <label>Playing role<select id="playerRole"><option value="">Select role</option><option>Batter</option><option>Bowler</option><option>All-rounder</option><option>Wicketkeeper</option></select></label>
+        <label>Batting style<input id="battingStyle" placeholder="Right-hand bat"></label>
+        <label>Bowling style<input id="bowlingStyle" placeholder="Right-arm medium"></label>
+        <button class="btn btn-primary" type="submit">Add player</button>
+      </form>
+      <div id="playersList" class="entity-grid"></div>
+    </section>
+
+    <section id="tab-matches" class="tab-panel hidden">
+      <div class="section-title"><div><div class="eyebrow">FIXTURES & LIVE CONTROL</div><h2>Matches</h2></div></div>
+      <form id="matchForm" class="panel form-grid">
+        <label>Match title<input id="matchTitle" required placeholder="e.g. Final • Sunday League"></label>
+        <label>Team A<select id="matchTeamA" required></select></label>
+        <label>Team B<select id="matchTeamB" required></select></label>
+        <label>Venue<input id="matchVenue" placeholder="Ground / stadium"></label>
+        <label>Match date<input id="matchDate" type="datetime-local"></label>
+        <label>Overs per innings<input id="matchOvers" type="number" min="1" max="100" value="20" required></label>
+        <button class="btn btn-primary" type="submit">Create match</button>
+      </form>
+      <div id="matchesList" class="match-list"></div>
+      <div id="scoringPanel" class="panel scoring-panel hidden">
+        <div class="section-title"><div><div class="eyebrow">LIVE SCORING CONSOLE</div><h2 id="scoringTitle">Select a match</h2></div><button id="closeScoring" class="btn btn-ghost">Close</button></div>
+        <div id="scoreSummary" class="score-summary"></div>
+        <div class="score-controls">
+          <div class="control-block"><h3>Active players</h3>
+            <div class="three-col">
+              <label>Striker<select id="strikerSelect"></select></label>
+              <label>Non-striker<select id="nonStrikerSelect"></select></label>
+              <label>Bowler<select id="bowlerSelect"></select></label>
+            </div>
+            <button id="savePlayers" class="btn btn-secondary">Save player selection</button>
+          </div>
+          <div class="control-block"><h3>Runs off the bat</h3><div class="run-buttons">
+            <button data-score="0">0</button><button data-score="1">1</button><button data-score="2">2</button><button data-score="3">3</button><button data-score="4" class="boundary">4</button><button data-score="6" class="boundary">6</button>
+          </div></div>
+          <div class="control-block"><h3>Extras</h3><div class="run-buttons extras">
+            <button data-extra="wide">Wide +1</button><button data-extra="no_ball">No ball +1</button><button data-extra="bye">Bye</button><button data-extra="leg_bye">Leg bye</button>
+          </div></div>
+          <div class="control-block"><h3>Wicket</h3><div class="three-col">
+            <label>Dismissed player<select id="dismissedSelect"></select></label>
+            <label>Wicket type<select id="wicketType"><option value="bowled">Bowled</option><option value="caught">Caught</option><option value="lbw">LBW</option><option value="run_out">Run out</option><option value="stumped">Stumped</option><option value="hit_wicket">Hit wicket</option><option value="retired_out">Retired out</option></select></label>
+          </div><button id="wicketBtn" class="btn btn-danger">＋ Record wicket</button></div>
+          <div class="control-block"><h3>Innings controls</h3><div class="run-buttons"><button id="startInningsBtn" class="btn-secondary">Start / next innings</button><button id="completeMatchBtn" class="btn-secondary">Complete match</button></div></div>
+        </div>
+        <div class="section-title"><div><div class="eyebrow">BALL-BY-BALL</div><h2>Recent deliveries</h2></div></div>
+        <div id="ballHistory" class="ball-history"></div>
+        <div class="broadcast-link"><div><b>Broadcast overlay</b><small>Copy this URL into your browser source.</small></div><button id="copyOverlay" class="btn btn-primary">Copy overlay URL</button></div>
+      </div>
+    </section>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+<footer>CRICKET LIVE PRO <span>Independent cricket scoring & broadcast graphics</span></footer>
+</body>
+</html>

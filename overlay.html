@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Live Pro • Broadcast Overlay</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script defer src="overlay.js"></script>
+</head>
+<body class="overlay-page">
+<div id="overlayRoot" class="overlay-root">
+  <div class="overlay-score">
+    <div class="overlay-team"><img id="ovLogoA" src="" alt=""><div><small id="ovTeamA">TEAM A</small><strong id="ovScoreA">0/0</strong></div></div>
+    <div class="overlay-middle"><span id="ovInnings">1ST INNINGS</span><b id="ovOvers">0.0 OV</b><small id="ovCRR">CRR 0.00</small></div>
+    <div class="overlay-team right"><img id="ovLogoB" src="" alt=""><div><small id="ovTeamB">TEAM B</small><strong id="ovScoreB">Yet to bat</strong></div></div>
+  </div>
+  <div class="overlay-lower">
+    <div class="live-tag"><i></i> LIVE</div>
+    <div class="batter-line"><b id="ovStriker">Batter</b><span id="ovStrikerStats">0 (0)</span></div>
+    <div class="batter-line"><b id="ovNonStriker">Non-striker</b><span id="ovNonStrikerStats">0 (0)</span></div>
+    <div class="bowler-line"><b id="ovBowler">Bowler</b><span id="ovBowlerStats">0/0 • 0.0</span></div>
+    <div class="last-balls"><span>LAST BALLS</span><b id="ovLastBalls">—</b></div>
+  </div>
+  <div id="eventBanner" class="event-banner hidden"></div>
+</div>
+<div id="overlayError" class="overlay-error hidden">Match not found. Check the match ID in the overlay URL.</div>
+</body>
+</html>
